@@ -1,0 +1,20 @@
+{
+  "name": "tracemem",
+  "version": "1.0.0",
+  "description": "Memory layer for LLM inference debugging",
+  "type": "module",
+  "scripts": {
+    "workload": "tsx run_workload.ts",
+    "ask": "tsx ask.ts"
+  },
+  "dependencies": {
+    "@xtraceai/memory": "^0.1.1",
+    "dotenv": "^17.4.2",
+    "openai": "^6.39.1"
+  },
+  "devDependencies": {
+    "@types/node": "^25.9.1",
+    "tsx": "^4.22.3",
+    "typescript": "^6.0.3"
+  }
+}
