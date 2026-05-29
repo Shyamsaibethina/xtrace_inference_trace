@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Causal lineage: req_30 (run_continuous_batching_s1_n40)</title>
+<script src="https://unpkg.com/vis-network@9.1.9/standalone/umd/vis-network.min.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; background: #0f172a; color: #e2e8f0; font-family: Inter, system-ui, sans-serif; }
+  #header { padding: 14px 20px; border-bottom: 1px solid #1e293b; }
+  #header h1 { margin: 0; font-size: 16px; font-weight: 600; }
+  #header p { margin: 4px 0 0; font-size: 12px; color: #94a3b8; }
+  #legend { display: flex; gap: 16px; margin-top: 10px; font-size: 12px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  #net { width: 100%; height: calc(100% - 92px); }
+</style>
+</head>
+<body>
+<div id="header">
+  <h1>Causal lineage: req_30 (run_continuous_batching_s1_n40)</h1>
+  <p>Read top-down: symptoms (red) -> mechanisms (amber) -> conditions (blue) -> triggers (green). Hover a node for trace evidence.</p>
+  <div id="legend">
+    <span class="chip"><span class="dot" style="background:#ef4444"></span>Symptom</span>
+    <span class="chip"><span class="dot" style="background:#f59e0b"></span>Mechanism</span>
+    <span class="chip"><span class="dot" style="background:#3b82f6"></span>Condition</span>
+    <span class="chip"><span class="dot" style="background:#10b981"></span>Trigger / root cause</span>
+  </div>
+</div>
+<div id="net"></div>
+<script>
+  const nodes = new vis.DataSet([{"id":"trigger_policy","label":"Batch formation policy: continuous_batching","title":"Scheduling policy in effect for this run: continuous_batching.","color":{"background":"#10b981","border":"#1f2937"},"shape":"ellipse","font":{"color":"#ffffff","size":14,"face":"Inter, system-ui, sans-serif"},"margin":10},{"id":"sym_ttft_req_30","label":"TTFT spike: req_30 (5718ms)","title":"req_30 TTFT=5718ms (queue 5673ms + prefill 45ms). Prompt=1855 tokens, batch_size=8, KV 47%.","color":{"background":"#ef4444","border":"#1f2937"},"shape":"box","font":{"color":"#ffffff","size":14,"face":"Inter, system-ui, sans-serif"},"margin":10},{"id":"mech_queue_req_30","label":"Queue buildup (5673ms)","title":"Queue wait of 5673ms dominated TTFT (prefill was only 45ms).","color":{"background":"#f59e0b","border":"#1f2937"},"shape":"box","font":{"color":"#ffffff","size":14,"face":"Inter, system-ui, sans-serif"},"margin":10},{"id":"cond_longpeers_req_30","label":"Long-prefill peers ahead (1)","title":"Blocked behind: req_18(5862tok, prefill 141ms).","color":{"background":"#3b82f6","border":"#1f2937"},"shape":"box","font":{"color":"#ffffff","size":14,"face":"Inter, system-ui, sans-serif"},"margin":10},{"id":"cond_dense_batch","label":"Dense decode batch","title":"Decode batches ran dense (batch_size>=8), delaying admission of new prefills.","color":{"background":"#3b82f6","border":"#1f2937"},"shape":"box","font":{"color":"#ffffff","size":14,"face":"Inter, system-ui, sans-serif"},"margin":10}]);
+  const edges = new vis.DataSet([{"from":"sym_ttft_req_30","to":"mech_queue_req_30","label":"queue 5673ms","arrows":"to","font":{"size":11,"color":"#6b7280","strokeWidth":3,"strokeColor":"#ffffff"},"color":{"color":"#9ca3af"},"smooth":{"type":"cubicBezier","forceDirection":"vertical","roundness":0.5}},{"from":"mech_queue_req_30","to":"cond_longpeers_req_30","label":"blocked by 1","arrows":"to","font":{"size":11,"color":"#6b7280","strokeWidth":3,"strokeColor":"#ffffff"},"color":{"color":"#9ca3af"},"smooth":{"type":"cubicBezier","forceDirection":"vertical","roundness":0.5}},{"from":"mech_queue_req_30","to":"cond_dense_batch","label":"batch_size 8","arrows":"to","font":{"size":11,"color":"#6b7280","strokeWidth":3,"strokeColor":"#ffffff"},"color":{"color":"#9ca3af"},"smooth":{"type":"cubicBezier","forceDirection":"vertical","roundness":0.5}},{"from":"cond_dense_batch","to":"trigger_policy","label":"caused by","arrows":"to","font":{"size":11,"color":"#6b7280","strokeWidth":3,"strokeColor":"#ffffff"},"color":{"color":"#9ca3af"},"smooth":{"type":"cubicBezier","forceDirection":"vertical","roundness":0.5}},{"from":"cond_longpeers_req_30","to":"trigger_policy","label":"under policy","arrows":"to","font":{"size":11,"color":"#6b7280","strokeWidth":3,"strokeColor":"#ffffff"},"color":{"color":"#9ca3af"},"smooth":{"type":"cubicBezier","forceDirection":"vertical","roundness":0.5}}]);
+  const container = document.getElementById('net');
+  const options = {
+    layout: {
+      hierarchical: {
+        enabled: true,
+        direction: 'UD',
+        sortMethod: 'directed',
+        levelSeparation: 130,
+        nodeSpacing: 180,
+        treeSpacing: 220,
+      },
+    },
+    physics: false,
+    interaction: { hover: true, tooltipDelay: 100, navigationButtons: true },
+    edges: { smooth: true },
+  };
+  new vis.Network(container, { nodes, edges }, options);
+</script>
+</body>
+</html>

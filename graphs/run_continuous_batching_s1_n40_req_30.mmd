@@ -1,0 +1,20 @@
+flowchart TD
+  n0(["Batch formation policy: continuous_batching"])
+  class n0 trigger
+  n1["TTFT spike: req_30 5718ms"]
+  class n1 symptom
+  n2["Queue buildup 5673ms"]
+  class n2 mechanism
+  n3["Long-prefill peers ahead 1"]
+  class n3 condition
+  n4["Dense decode batch"]
+  class n4 condition
+  n1 -->|"queue 5673ms"| n2
+  n2 -->|"blocked by 1"| n3
+  n2 -->|"batch_size 8"| n4
+  n4 -->|"caused by"| n0
+  n3 -->|"under policy"| n0
+  classDef symptom fill:#fee2e2,stroke:#ef4444,color:#111;
+  classDef mechanism fill:#fef3c7,stroke:#f59e0b,color:#111;
+  classDef condition fill:#dbeafe,stroke:#3b82f6,color:#111;
+  classDef trigger fill:#d1fae5,stroke:#10b981,color:#111;

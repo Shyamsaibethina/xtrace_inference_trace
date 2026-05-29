@@ -1,0 +1,73 @@
+flowchart TD
+  n0(["Batch formation policy: continuous_batching"])
+  class n0 trigger
+  n1["OOM: req_7"]
+  class n1 symptom
+  n2["KV cache exhaustion"]
+  class n2 mechanism
+  n3["Concurrent large prompts 3"]
+  class n3 condition
+  n4(["Long-context burst 6 reqs >=8k"])
+  class n4 trigger
+  n5["OOM: req_8"]
+  class n5 symptom
+  n6["Concurrent large prompts 3"]
+  class n6 condition
+  n7["Evicted: req_9"]
+  class n7 symptom
+  n8["Concurrent large prompts 3"]
+  class n8 condition
+  n9["Evicted: req_10"]
+  class n9 symptom
+  n10["Concurrent large prompts 3"]
+  class n10 condition
+  n11["TTFT spike: req_39 7794ms"]
+  class n11 symptom
+  n12["Queue buildup 7671ms"]
+  class n12 mechanism
+  n13["Long-prefill peers ahead 1"]
+  class n13 condition
+  n14["Dense decode batch"]
+  class n14 condition
+  n15["TTFT spike: req_30 5718ms"]
+  class n15 symptom
+  n16["Queue buildup 5673ms"]
+  class n16 mechanism
+  n17["Long-prefill peers ahead 1"]
+  class n17 condition
+  n18["TTFT spike: req_31 5403ms"]
+  class n18 symptom
+  n19["Queue buildup 5386ms"]
+  class n19 mechanism
+  n20["Long-prefill peers ahead 1"]
+  class n20 condition
+  n1 -->|"kv_util 102%"| n2
+  n2 -->|"pages held by"| n3
+  n4 -->|"admitted under"| n0
+  n3 -->|"during burst"| n4
+  n5 -->|"kv_util 101%"| n2
+  n2 -->|"pages held by"| n6
+  n6 -->|"during burst"| n4
+  n7 -->|"kv_util 121%"| n2
+  n2 -->|"pages held by"| n8
+  n8 -->|"during burst"| n4
+  n9 -->|"kv_util 150%"| n2
+  n2 -->|"pages held by"| n10
+  n10 -->|"during burst"| n4
+  n11 -->|"queue 7671ms"| n12
+  n12 -->|"blocked by 1"| n13
+  n12 -->|"batch_size 8"| n14
+  n14 -->|"caused by"| n0
+  n13 -->|"under policy"| n0
+  n15 -->|"queue 5673ms"| n16
+  n16 -->|"blocked by 1"| n17
+  n16 -->|"batch_size 8"| n14
+  n17 -->|"under policy"| n0
+  n18 -->|"queue 5386ms"| n19
+  n19 -->|"blocked by 1"| n20
+  n19 -->|"batch_size 9"| n14
+  n20 -->|"under policy"| n0
+  classDef symptom fill:#fee2e2,stroke:#ef4444,color:#111;
+  classDef mechanism fill:#fef3c7,stroke:#f59e0b,color:#111;
+  classDef condition fill:#dbeafe,stroke:#3b82f6,color:#111;
+  classDef trigger fill:#d1fae5,stroke:#10b981,color:#111;

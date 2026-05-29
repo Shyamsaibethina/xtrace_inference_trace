@@ -45,6 +45,31 @@ npx tsx ask.ts "which requests caused memory pressure?"
 Without `OPENAI_API_KEY`, queries use regex routing and a fallback text summarizer.
 With the key, queries use GPT-4o-mini for intent classification and causal root-cause synthesis.
 
+### 3. Render temporal causal graphs
+
+```bash
+# Whole-run DAG (symptoms converge on shared root causes)
+npx tsx graph.ts --run continuous_batching
+
+# Lineage for one request (TTFT spike -> queue buildup -> peers -> burst -> policy)
+npx tsx graph.ts --run continuous_batching --request req_30 --format both
+
+# Also persist the causal chains back into XTrace as `causal_link` memories
+npx tsx graph.ts --run fifo --ingest
+```
+
+Outputs an interactive HTML DAG to `graphs/<run_id>.html` (open in a browser) and/or a
+Mermaid `.mmd` file. Every node and edge is backed by trace evidence — e.g. an OOM links
+to the exact concurrent large-prompt peers holding KV pages, and a TTFT spike links to the
+long-prefill peers ahead of it. Multiple symptoms converge on shared roots (long-context
+burst, batch formation policy), forming a true causal DAG rather than isolated traces.
+
+To view the HTML (CDN-based, needs a browser):
+```bash
+python3 -m http.server 8765 --directory graphs
+# then open http://localhost:8765/<run_id>.html
+```
+
 ## Architecture
 
 ```
@@ -90,6 +115,24 @@ src/
   memory/search.ts    # vector search + client-side metadata filtering
   llm/router.ts       # question → intent + query (LLM or regex)
   llm/summarize.ts    # causal root-cause synthesis
+  graph/causal.ts     # derive causal nodes/edges from trace evidence
+  graph/render.ts     # Mermaid + interactive HTML (vis-network) renderers
 run_workload.ts       # CLI entry: simulate + ingest
 ask.ts                # CLI entry: query + summarize
+graph.ts              # CLI entry: render temporal causal graphs
 ```
+
+## Causal graph model
+
+Nodes are typed into 4 layers and read top-down:
+
+| Layer | Examples | Color |
+|-------|----------|-------|
+| `symptom` | TTFT spike, OOM, eviction | red |
+| `mechanism` | queue buildup, KV cache exhaustion | amber |
+| `condition` | long-prefill peers ahead, concurrent large prompts, dense decode batch | blue |
+| `trigger` | long-context burst, batch formation policy | green |
+
+Edges carry the evidence (`queue 5673ms`, `kv_util 121%`, `blocked by 1`). Because symptoms
+share lower-layer nodes (a single KV exhaustion node feeds many OOMs; one batch policy feeds
+many spikes), the result is a DAG that makes systemic root causes visually obvious.
